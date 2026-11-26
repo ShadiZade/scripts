@@ -556,20 +556,23 @@ function add-bib-citation-to-refs {
     echo -n "$bibkey" | xclip -selection clipboard
     grep -q "{$bibkey," "$bibfile_location" && {
 	echolor red-neonblue ":: Article ““$bibkey”” already exists in refs.bib. Not adding."
-	return 1
+	return 
     } || {
 	bat -Ppl bib "$tmp_bib"
 	cat "$tmp_bib" >> "$bibfile_location"
 	echo >> "$bibfile_location"
 	grep -q 'pdf$' <<< "$1" && {
 	    mvk "$1" "$bibkey"
-	}
+	} || return
     }
 }
     
 function get-bib-and-download-paper {
     [[ "$outside" = "yes" ]] || runcase-dealer only 1
-    add-bib-citation-to-refs "$1" || return 1
+    add-bib-citation-to-refs "$1" || {
+	echolor red ":: Error in fetching bib, not downloading"
+	return 1
+    }
     [[ -z "$bibkey" ]] && {
 	echolor red ":: Bibkey not found."
 	return 1

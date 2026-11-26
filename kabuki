@@ -216,7 +216,7 @@ function film-done {
 }
 
 function abandon-file {
-    move-to-trash "$allrelatedfiles"*
+    move-to-trash-recursively "$allrelatedfiles"*
     [[ "$1" = "video" ]] && {
 	[[ -e "$HOME/Excluding/youtube/.$allrelatedfiles".json && "$1" ]] && {
 	    move-to-trash "$HOME/Excluding/youtube/.$allrelatedfiles".json
@@ -238,11 +238,15 @@ function yt-comments {
 		       "https://youtu.be/$(printf "$allrelatedfiles" | between '[' ']')"       \
 		       > "$HOME/Excluding/youtube/.$allrelatedfiles".json
 	    }
+	    tmp_comments="/tmp/kabuki-comments-$(random-string)-$(printf "$allrelatedfiles" | between '[' ']')"
 	    jq -r                                                                                       \
-	       '.comments.[] | .author, "📣" , ._time_text, "👍", .like_count, "", .text, ""'          \
+	       '.comments.[] | .author, "📣" , ._time_text, "\n👍", .like_count, "", .text, ""'          \
 	       "$HOME/Excluding/youtube/.$allrelatedfiles".json                                         \
-		| pad-and-wrap 60 |  bat -l txt --theme 'Solarized (dark)' 
+		| pad-and-wrap 50 | sed '/📣/s/^/\\033[38;5;208m/g;/📣/s/$/\\033[0m/g'                 \
+					> "$tmp_comments"
+	    echo -e "$(cat "$tmp_comments")" | bat --pager='less -R' --theme 'Solarized (dark)'
 }
+
 
 
 if pwd | grep -q "$HOME/Excluding/youtube"
@@ -263,7 +267,7 @@ then
 		"Mark as done"|"Done and star")
 		    yt-done ;;
 		"Abandon file")
-		    yt-abandon ;;
+		    abandon-file video ;;
 		"Do nothing")
 		    do-nothing ;;
 	    esac
