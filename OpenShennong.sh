@@ -563,7 +563,7 @@ function add-bib-citation-to-refs {
 	echo >> "$bibfile_location"
 	grep -q 'pdf$' <<< "$1" && {
 	    mvk "$1" "$bibkey"
-	} || return
+	} || return 0
     }
 }
     
@@ -578,7 +578,7 @@ function get-bib-and-download-paper {
 	return 1
     }
     echolor green-neonblue ":: Downloading paper as ““$bibkey””"
-    echolor green-neonblue ":: Detected DOI as ““$doikey””"
+    echolor green-neonblue ":: Detected DOI as ““https://doi.org/$doikey””"
     download-paper "${doikey:-$1}" "$bibkey"
 }
 

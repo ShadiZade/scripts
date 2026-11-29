@@ -4,6 +4,7 @@ watch_history_yt="$HOME/Misc/Backups/video/watch-history-youtube.csv"
 watch_history_docs="$HOME/Misc/Backups/video/watch-history-docs.csv"
 watch_history_tv="$HOME/Misc/Backups/video/watch-history-tv.csv"
 watch_history_film="$HOME/Misc/Backups/video/watch-history-film.csv"
+watch_history_comedy="$HOME/Misc/Backups/video/watch-history-comedy.csv"
 
 function check-watchfile {
     [[ -z "$2" ]] && {
@@ -19,6 +20,7 @@ function check-watchfile {
 check-watchfile "$watch_history_yt" "title,channel,duration,time"
 check-watchfile "$watch_history_docs" "title,time"
 check-watchfile "$watch_history_film" "title,time"
+check-watchfile "$watch_history_comedy" "title,time"
 check-watchfile "$watch_history_tv" "show,episode,time"
 
 function channel-views {
@@ -70,6 +72,9 @@ case "$1" in
 	;;
     "film"|"films"|"movies"|"movie"|"mov")
 	xan tail -l 24 "$watch_history_film" | xan view -HMR --color=always --theme="striped" | sed '/^$/d'
+	;;
+    "comedy"|"com")
+	xan tail -l 24 "$watch_history_comedy" | xan view -HMR --color=always --theme="striped" | sed '/^$/d'
 	;;
     "hist"|"history"|"all")
 	duration_secs="$(xan select duration "$watch_history_yt" | xan behead | paste -sd+ | bc)"
@@ -172,6 +177,7 @@ allrelatedfiles="$(echo "$ep" | sed "s/\.$ext_alone//;s/,/‚/g")"
 ############ YT
 
 function yt-done {
+    [[ "$choose_done" = "Done and star" ]] && addstar='🌟'|| addstar=''
     {
 	echo -ne "$addstar$allrelatedfiles,"
 	echo -ne "$channel,"
@@ -215,6 +221,15 @@ function film-done {
     echolor green ":: Logged into the film record"
 }
 
+function comedy-done {
+    {
+	echo -ne "$allrelatedfiles,"
+	echo -e "$(date -Isec)"
+    } >> "$watch_history_comedy"
+    move-to-trash-recursively "$allrelatedfiles"*
+    echolor green ":: Logged into the comedy record"
+}
+
 function abandon-file {
     move-to-trash-recursively "$allrelatedfiles"*
     [[ "$1" = "video" ]] && {
@@ -252,7 +267,6 @@ function yt-comments {
 if pwd | grep -q "$HOME/Excluding/youtube"
 then
     choose_done="$(echo -e 'Mark as done\nDo nothing\nAbandon file\nDone and star\nSee comments' | fzf --no-input)"
-    [[ "$choose_done" = "Done and star" ]] && addstar='🌟'|| addstar=''
     case "$choose_done" in
 	"Mark as done"|"Done and star")
 	    yt-done ;;
@@ -316,6 +330,22 @@ then
     case "$choose_done" in
 	"Mark as done")
 	    film-done ;;
+	"Abandon file")
+	    abandon-file film ;;	
+       	"Do nothing")
+	    do-nothing ;;
+    esac
+    exit
+fi
+
+##### Comedy specials
+
+if pwd | grep -q "$HOME/Excluding/comedy"
+then
+    choose_done="$(echo -e 'Mark as done\nDo nothing\nAbandon file' | fzf --no-input)"
+    case "$choose_done" in
+	"Mark as done")
+	    comedy-done ;;
 	"Abandon file")
 	    abandon-file film ;;	
        	"Do nothing")
