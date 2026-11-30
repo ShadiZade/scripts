@@ -59,7 +59,39 @@ function share-video {
     echo "https://youtu.be/$share_id"
     echo "https://youtu.be/$share_id" | tr -d "'\n" | xclip -selection clipboard
 }
-    
+
+function yt-comments {
+    [[ -z "$1" ]] && {
+	redownload_id="$(xan select title "$watch_history_yt" | sort | uniq | fzf | awk -F '[' '{print $2}' | awk -F ']' '{print $1}')"
+    } || {
+	redownload_id="$1"
+    }
+    [[ "$(wc -m <<< "$redownload_id")" != "12" ]] && {
+	echolor red ":: Not a YouTube ID."
+	exit 1
+    }
+    tmp_commentsraw="/tmp/kabuki-commentsraw-$(random-string)-[$redownload_id].json"
+    tmp_commentsfmt="/tmp/kabuki-commentsfmt-$(random-string)-[$redownload_id]"
+    yt-dlp -v -j -R 2  --write-comments                                            \
+	   --extractor-args "youtube:comment_sort=top;max_comments=100,100,0,0,1"  \
+	   "https://youtu.be/$redownload_id"                                       \
+	   > "$tmp_commentsraw"
+    jq -r                                                                                       \
+       '.comments.[] | .author, "📣" , ._time_text, "\n👍", .like_count, "", .text, ""'        \
+       "$tmp_commentsraw"                                                                       \
+	| pad-and-wrap 50 | sed '/📣/s/^/\\033[38;5;208m/g;/📣/s/$/\\033[0m/g'                 \
+				> "$tmp_commentsfmt"
+    comments_vidtitle="$(jq -r ".title" "$tmp_commentsraw")"
+    comments_uploader="$(jq -r ".channel" "$tmp_commentsraw")"
+    comments_id="$(jq -r ".id" "$tmp_commentsraw")"
+    comments_date="$(date -Idate -d $(jq -r ".upload_date" "$tmp_commentsraw"))"
+    echo -e "$(cat "$tmp_commentsfmt")"      \
+	| bat                                \
+	      --pager='less -R'              \
+	      --theme 'Solarized (dark)'     \
+	      --file-name="$comments_vidtitle [$comments_id] by $comments_uploader ($comments_date)"
+}
+
 case "$1" in
     "yt"|"youtube")
 	xan tail -l 24 "$watch_history_yt" | xan view -s title,channel,time -HMR --cols 0.9 --color=always --theme="striped" | sed '/^$/d'
@@ -110,6 +142,12 @@ case "$1" in
 	;;
     "share"|"qr")
 	share-video
+	;;
+    "search"|"lookup"|"s")
+	rg -w "$2" "$watch_history_yt"
+	;;
+    "comment"|"comments"|"comm")
+	yt-comments
 	;;
     *)
 	:
@@ -246,24 +284,6 @@ function do-nothing {
     echolor yellow ":: Nothing was done"
 }
 
-function yt-comments {
-    	    rg -q '"comments"' "$HOME/Excluding/youtube/.$allrelatedfiles".json || {
-		yt-dlp -v -j -R 2  --write-comments                                            \
-		       --extractor-args "youtube:comment_sort=top;max_comments=100,100,0,0,1"  \
-		       "https://youtu.be/$(printf "$allrelatedfiles" | between '[' ']')"       \
-		       > "$HOME/Excluding/youtube/.$allrelatedfiles".json
-	    }
-	    tmp_comments="/tmp/kabuki-comments-$(random-string)-$(printf "$allrelatedfiles" | between '[' ']')"
-	    jq -r                                                                                       \
-	       '.comments.[] | .author, "📣" , ._time_text, "\n👍", .like_count, "", .text, ""'          \
-	       "$HOME/Excluding/youtube/.$allrelatedfiles".json                                         \
-		| pad-and-wrap 50 | sed '/📣/s/^/\\033[38;5;208m/g;/📣/s/$/\\033[0m/g'                 \
-					> "$tmp_comments"
-	    echo -e "$(cat "$tmp_comments")" | bat --pager='less -R' --theme 'Solarized (dark)'
-}
-
-
-
 if pwd | grep -q "$HOME/Excluding/youtube"
 then
     choose_done="$(echo -e 'Mark as done\nDo nothing\nAbandon file\nDone and star\nSee comments' | fzf --no-input)"
@@ -275,7 +295,7 @@ then
 	"Do nothing")
 	    do-nothing ;;
 	"See comments")
-	    yt-comments
+	    yt-comments "$(printf "$allrelatedfiles" | between '[' ']')"
 	    choose_done="$(echo -e 'Mark as done\nDo nothing\nAbandon file\nDone and star' | fzf --no-input)"
 	    case "$choose_done" in
 		"Mark as done"|"Done and star")
