@@ -6,7 +6,7 @@ function download-video {
 	    dunstctl close-all
 	    notify-send -u critical -t 4000 "ThyPipe" "AAAAARGH!\n$1 choked on poison!"
 	    echo "AAAAAAAAAAAAAAAAAAAAAAAAARGH!!!!!!!!!!!!!!!!!!!!!! POISON!!!!!!!!!!!!!!!!!" >> "$dlfile"
-	    mv "$dlfile" "/tmp/ThyPipe-failed-[$id]"
+	    mv "$dlfile" "/tmp/ThyPipe-poisoned-[$id]"
 	    exit 1
 	}
     }

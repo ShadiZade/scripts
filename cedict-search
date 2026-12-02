@@ -1,0 +1,18 @@
+#!/bin/bash
+source ~/Repositories/scripts/essential-functions
+
+rawdict="$HOME/Data/cedict_ts.u8"
+dict="$HOME/Data/cedict.csv"
+
+function parse-raw-dict {
+    tmpdict="/tmp/cedict-$(date-string)-$(random-string)"
+    echo 'char,pinyin,gloss' > "$tmpdict"
+    cat "$rawdict" | sed '/^#/d;s|,|，|g' | awk '{$1 = "" ; print }' >> "$tmpdict"
+    sed -i 's|pr. \[|pr.\[|g;s|pronounced \[|pr.\[|g' "$tmpdict"
+    sed -i 's|^ ||g;s| \[|,|g;s|\] /|,|g;s|/$||g' "$tmpdict"
+    cat "$tmpdict" > "$dict"
+}
+
+[[ -e "$dict" ]] || {
+    parse-raw-dict || exit 1
+}
