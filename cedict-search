@@ -2,15 +2,22 @@
 source ~/Repositories/scripts/essential-functions
 
 rawdict="$HOME/Data/cedict_ts.u8"
-dict="$HOME/Data/cedict.csv"
+dict="$HOME/Data/cc-cedict.csv"
 
 function parse-raw-dict {
     tmpdict="/tmp/cedict-$(date-string)-$(random-string)"
-    echo 'char,pinyin,gloss' > "$tmpdict"
-    cat "$rawdict" | sed '/^#/d;s|,|，|g' | awk '{$1 = "" ; print }' >> "$tmpdict"
-    sed -i 's|pr. \[|pr.\[|g;s|pronounced \[|pr.\[|g' "$tmpdict"
-    sed -i 's|^ ||g;s| \[|,|g;s|\] /|,|g;s|/$||g' "$tmpdict"
-    cat "$tmpdict" > "$dict"
+    echo '0,char,pinyin' > "$tmpdict-left"
+    echo '0,gloss' > "$tmpdict-right"
+    cat "$rawdict" | sed '/^#/d;s/,/﹐/g' | awk -F '/' '{print $1}' | awk '{$1 = "" ; print}' | sed 's/^ //g;s/ \[/,/g;s/\]//g' | nl -s, -w1 \
+																     >> "$tmpdict-left"
+    cat "$rawdict" | sed '/^#/d;s/,/﹐/g' | awk -F '/' '{$1 = "" ; print}' | sed 's/^ *//g;s/ *$//g' | nl -s, -w1 \
+														   >> "$tmpdict-right"
+    xan join -S 0 "$tmpdict-left" "$tmpdict-right" | xan select char,pinyin,gloss > "$dict"
+    # cat "$rawdict" | sed '/^#/d;s|,|，|g' | awk '{$1 = "" ; print }' >> "$tmpdict"
+    # sed -i 's|pr. \[|pr.\[|g;s|pronounced \[|pr.\[|g' "$tmpdict"
+    # sed -i 's|^ ||g;s| \[|,|g;s|\] /|,|g;s|/$||g' "$tmpdict"
+
+
 }
 
 [[ -e "$dict" ]] || {
