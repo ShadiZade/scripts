@@ -158,7 +158,7 @@ function download-video {
 	}
 	grep -q 'Private video' "$dlfile" && {
 	    dunstctl close-all
-	    notify-send -u critical -t 4000 "ThyPipe" "Video $1 is age-restricted"
+	    notify-send -u critical -t 4000 "ThyPipe" "Video $1 is a private video"
 	    mv "$dlfile" "/tmp/ThyPipe-failedimpossible-$(date-string)-$(random-string 12)-[$id]"
 	    exit 1
 	}
