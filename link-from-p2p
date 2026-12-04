@@ -16,11 +16,11 @@ function link-from-finished {
 	    return 1
 	}
 	local new_name="$(basename "$j" | remove-spaces)"
-	grep -iq "_Eng.*srt" <<< "$j" && {
+	grep -iq ".*Eng.*srt" <<< "$j" && {
 	    grep -q '/Subs$' <<< "$(dirname "$j")" && {
-		local new_name="$(dirname "$(dirname "$j")" | awk -F '/' '{print $NF}').en.srt"
+		local new_name="$(dirname "$(dirname "$j")" | awk -F '/' '{print $NF}' | remove-spaces).en.srt"
 	    } || {
-		local new_name="$(dirname "$j" | awk -F '/' '{print $NF}').en.srt"
+		local new_name="$(dirname "$j" | awk -F '/' '{print $NF}' | remove-spaces).en.srt"
 	    }
 	}
 	ln -s "$j" ./"$new_name" && echolor green ":: Linked ““$new_name”” here."
@@ -36,11 +36,11 @@ function link-from-unfinished {
 	    return 1
 	}
 	local new_name="$(basename "$j" | remove-spaces)"
-	grep -iq "_Eng.*srt" <<< "$j" && {
+	grep -iq ".*Eng.*srt" <<< "$j" && {
 	    grep -q '/Subs$' <<< "$(dirname "$j")" && {
-		local new_name="$(dirname "$(dirname "$j")" | awk -F '/' '{print $NF}').en.srt"
+		local new_name="$(dirname "$(dirname "$j")" | awk -F '/' '{print $NF}' | remove-spaces).en.srt"
 	    } || {
-		local new_name="$(dirname "$j" | awk -F '/' '{print $NF}').en.srt"
+		local new_name="$(dirname "$j" | awk -F '/' '{print $NF}' | remove-spaces).en.srt"
 	    }
 	}
 	ln -s "${j/.unfinished\//}" ./"$new_name" && echolor green ":: Linked ““$new_name”” here."
