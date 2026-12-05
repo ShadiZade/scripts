@@ -75,11 +75,14 @@ function yt-comments {
     yt-dlp -v -j -R 2  --write-comments                                            \
 	   --extractor-args "youtube:comment_sort=top;max_comments=100,100,0,0,1"  \
 	   "https://youtu.be/$redownload_id"                                       \
-	   > "$tmp_commentsraw"
-    jq -r                                                                                       \
-       '.comments.[] | .author, "📣" , ._time_text, "\n👍", .like_count, "", .text, ""'        \
-       "$tmp_commentsraw"                                                                       \
-	| pad-and-wrap 50 | sed '/📣/s/^/\\033[38;5;208m/g;/📣/s/$/\\033[0m/g'                 \
+	   > "$tmp_commentsraw" || {
+	echolor red ":: Comment extraction failed for ““$redownload_id””"
+	exit 1
+    }
+    jq -r                                                                                                                     \
+       '.comments.[] | .author, "📣" , ._time_text, .is_pinned, "\n👍", .like_count, .is_favorited, "", .text, ""'           \
+       "$tmp_commentsraw" | pad-and-wrap 50 |                                                                                 \
+	sed '/📣/s/false$//g;/📣/s/true$/📌/g;/📣/s/^/\\033[38;5;208m/g;/📣/s/$/\\033[0m/g;/👍/s/false//g;/👍/s/true/💖/g'  \
 				> "$tmp_commentsfmt"
     comments_vidtitle="$(jq -r ".title" "$tmp_commentsraw")"
     comments_uploader="$(jq -r ".channel" "$tmp_commentsraw")"
