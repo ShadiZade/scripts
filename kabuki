@@ -190,7 +190,9 @@ jsonep="$HOME/Excluding/youtube/.${ep%mp4}json"
     [[ -n "$(get-rank-stat views)" ]] && {
 	echolor white 'Times watched:\t' 1
 	watch_instance="$(rg -- "$(echo "$ep" | between '[' ']')" "$watch_history_yt" | wc -l | sed 's/^0$/““0””/')"
-	echolor yellow-default "$watch_instance"
+	watch_instance_star=''
+	rg -- "$(echo "$ep" | between '[' ']')" "$watch_history_yt" | rg -q '🌟' && watch_instance_star="🌟🌟🌟🌟"
+	echolor yellow-default "$watch_instance $watch_instance_star"
 	echolor white 'View rank:\t' 1
 	echo -n "#$(get-rank-stat rank) by views ("
 	echo -n "$(get-rank-stat views) times)"
@@ -218,7 +220,17 @@ allrelatedfiles="$(echo "$ep" | sed "s/\.$ext_alone//;s/,/‚/g")"
 ############ YT
 
 function yt-done {
-    [[ "$choose_done" = "Done and star" ]] && addstar='🌟'|| addstar=''
+    [[ "$choose_done" = "Done and star" ]] && {
+	star_id="$(printf "$allrelatedfiles" | between '[' ']')"
+	grep "\[$star_id\]" "$watch_history_yt" | grep -q '🌟' && {
+	    echolor red ":: Already starred."
+	    addstar=''
+	} || {
+	    addstar='🌟'
+	}
+    } || {
+	addstar=''
+    }
     {
 	echo -ne "$addstar$allrelatedfiles,"
 	echo -ne "$channel,"

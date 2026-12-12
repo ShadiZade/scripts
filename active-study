@@ -186,6 +186,8 @@ function view-spheres {
     }
     for j in $(fd '^library' "$data_dir" | awk -F '-' '{print $2}' | sort | uniq)
     do
+	view_sphere_arrow=''
+	[[ "$j" = "$current_sphere" ]] && view_sphere_arrow='\033[34m◀◀◀◀◀◀◀\033[0m'
 	no_of_docs="$(cat "$data_dir"/library-$j-* | wc -l)"
 	no_of_unfin="$(cat "$data_dir"/library-$j-{current,reserve} | wc -l)"
 	[[ "$no_of_docs" -eq 0 ]] && {
@@ -195,37 +197,37 @@ function view-spheres {
 	}
 	[[ "$no_of_docs" -le 5 ]] && {
 	    echo -n "$(2d "$no_of_unfin")"
-	    echolor beige "/$(2d "$no_of_docs"): $j"
+	    echolor beige "/$(2d "$no_of_docs"): $j $view_sphere_arrow"
 	    continue
 	}
 	[[ "$no_of_docs" -le 10 ]] && {
 	    echo -n "$(2d "$no_of_unfin")"
-	    echolor liteorange "/$(2d "$no_of_docs"): $j"
+	    echolor liteorange "/$(2d "$no_of_docs"): $j $view_sphere_arrow"
 	    continue
 	}
 	[[ "$no_of_docs" -le 20 ]] && {
 	    echo -n "$(2d "$no_of_unfin")"
-	    echolor orange "/$(2d "$no_of_docs"): $j"
+	    echolor orange "/$(2d "$no_of_docs"): $j $view_sphere_arrow"
 	    continue
 	}
 	[[ "$no_of_docs" -le 30 ]] && {
 	    echo -n "$(2d "$no_of_unfin")"
-	    echolor bloody "/$(2d "$no_of_docs"): $j"
+	    echolor bloody "/$(2d "$no_of_docs"): $j $view_sphere_arrow"
 	    continue
 	}
 	[[ "$no_of_docs" -le 40 ]] && {
 	    echo -n "$(2d "$no_of_unfin")"
-	    echolor purple "/$(2d "$no_of_docs"): $j"
+	    echolor purple "/$(2d "$no_of_docs"): $j $view_sphere_arrow"
 	    continue
 	}
 	[[ "$no_of_docs" -le 50 ]] && {
 	    echo -n "$(2d "$no_of_unfin")"
-	    echolor blue "/$(2d "$no_of_docs"): $j"
+	    echolor blue "/$(2d "$no_of_docs"): $j $view_sphere_arrow"
 	    continue
 	}
 	[[ "$no_of_docs" -gt 50 ]] && {
 	    echo -n "$(2d "$no_of_unfin")"
-	    echolor neonblue "/$(2d "$no_of_docs"): $j"
+	    echolor neonblue "/$(2d "$no_of_docs"): $j $view_sphere_arrow"
 	    continue
 	}
     done
