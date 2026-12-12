@@ -1,11 +1,13 @@
 #!/bin/bash
 source ~/Repositories/scripts/essential-functions
 
+# documentation:
+# https://techdocs.gbif.org/en/openapi/
 
 base='https://api.gbif.org/v2'
-CoL='7ddf754f-d193-4cc9-b351-99906754a03b'
-WoRMS='2d59e5db-57ad-41ff-97d6-11f5fb264527'
 NUB='d7dddbf4-2cf0-4f39-9b2a-bb099caae36c'
+WoRMS='2d59e5db-57ad-41ff-97d6-11f5fb264527'  # unused as of yet
+CoL='7ddf754f-d193-4cc9-b351-99906754a03b'    # unused as of yet
 
 init_query="$(sed 's/ /%20/g' <<< "$1")"
 [[ -z "$init_query" ]] && {
@@ -17,6 +19,7 @@ tmp="/tmp/gbif-$(date-string)-$1"
 
 echolor yellow-purple ":: Searching for term ““$1””..."
 curl -s "$base/taxon/suggest/$NUB?taxonRank=SPECIES&taxonomicStatus=ACCEPTED&nameType=SCIENTIFIC&q=$init_query" > "$tmp-suggest.json"
+# ?q= has to be at the end
 taxon_id="$(jq -r '.[0].taxonID' "$tmp-suggest.json")"
 [[ -z "$taxon_id" ]] && {
     echolor red ":: Taxon ID not found. Here is a printout of the suggest output:"
@@ -24,5 +27,5 @@ taxon_id="$(jq -r '.[0].taxonID' "$tmp-suggest.json")"
     exit 1
 }
 echolor yellow-purple ":: Obtaining info for taxonID ““$taxon_id””..."
-curl -s "$base/taxon/$NUB/$taxon_id/info" > "$tmp-suggest.json"
-jq '.' "$tmp-suggest.json" | bat -l json
+curl -s "$base/taxon/$NUB/$taxon_id/info" > "$tmp-info.json"
+jq '.' "$tmp-info.json" | bat -l json
