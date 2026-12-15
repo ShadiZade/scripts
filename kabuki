@@ -79,11 +79,12 @@ function yt-comments {
 	echolor red ":: Comment extraction failed for ““$redownload_id””"
 	exit 1
     }
+    printf "%'d views in total\n" "$(jq -r '.view_count' "$tmp_commentsraw")" > "$tmp_commentsfmt"
     jq -r                                                                                                                     \
        '.comments.[] | .author, "📣" , ._time_text, .is_pinned, "\n👍", .like_count, .is_favorited, "", .text, ""'           \
        "$tmp_commentsraw" | pad-and-wrap 50 |                                                                                 \
 	sed '/📣/s/false$//g;/📣/s/true$/📌/g;/📣/s/^/\\033[38;5;208m/g;/📣/s/$/\\033[0m/g;/👍/s/false//g;/👍/s/true/💖/g'  \
-				> "$tmp_commentsfmt"
+				>> "$tmp_commentsfmt"
     comments_vidtitle="$(jq -r ".title" "$tmp_commentsraw")"
     comments_uploader="$(jq -r ".channel" "$tmp_commentsraw")"
     comments_id="$(jq -r ".id" "$tmp_commentsraw")"

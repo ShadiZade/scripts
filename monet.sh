@@ -21,7 +21,7 @@ exclusion='^$'
 time_after="1970-01-01"
 time_before="$(date -d tomorrow +'%Y-%m-%d')"
 function date-formatter {
-    date -d "$1" +'%Y-%m-%d' 2>/dev/null || return 1
+    date -d "$1" +'%Y-%m-%d %H:%M:%S' 2>/dev/null || return 1
 }
 while getopts 'had:s:vclA:B:r:fp:E:' OPTION; do
     case "$OPTION" in
