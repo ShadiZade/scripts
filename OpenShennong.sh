@@ -537,9 +537,20 @@ function fetch-bib-citation {
     }
 }
 
-function fetch-bib-no-add {
+function fetch-bib-apa {
     fetch-bib-citation "$1" || return 1
-    bat -Ppl bib "$tmp_bib"
+    jq -r '.citations.[] | select(.style_shortname == "apa") | .citation' "$tmp_bib-full" |\
+	sed 's|<i>|*|g;s|</i>|*|g;s|http|<http|g;s|$|>|g' > "$tmp_bib-apa"
+    cat "$tmp_bib-apa"
+    cat "$tmp_bib-apa" | xclip -selection clipboard    
+}
+
+function fetch-bib-harvard {
+    fetch-bib-citation "$1" || return 1
+    jq -r '.citations.[] | select(.style_shortname == "harvard1") | .citation' "$tmp_bib-full" |\
+	sed 's|<i>|*|g;s|</i>|*|g;s|http|<http|g;s|\.$|>.|g' > "$tmp_bib-harvard"
+    cat "$tmp_bib-harvard"
+    cat "$tmp_bib-harvard" | xclip -selection clipboard
 }
 
 function add-bib-citation-to-refs {
@@ -783,6 +794,8 @@ case "$comd" in
     "relookup") pdfgrep-term-freq-again "$2" ;;
     "update") update-project-info-file ;;
     "tree") edit-reading-tree "$2" "$3" "$4" ;;
+    "apa") fetch-bib-apa "$2" ;;
+    "harvard") fetch-bib-harvard "$2" ;;
     *) echolor yellow ":: Unrecognized command." ;;
 esac
 

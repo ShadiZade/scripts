@@ -62,7 +62,7 @@ function share-video {
 
 function yt-comments {
     [[ -z "$1" ]] && {
-	redownload_id="$(xan select title "$watch_history_yt" | sort | uniq | fzf | awk -F '[' '{print $2}' | awk -F ']' '{print $1}')"
+	redownload_id="$(xan select title "$watch_history_yt" | tail -n +2 | tac | fzf | awk -F '[' '{print $2}' | awk -F ']' '{print $1}')"
     } || {
 	redownload_id="$1"
     }
@@ -132,7 +132,8 @@ case "$1" in
 	    | sort                                              \
 	    | uniq                                              \
 	    | cut -c 18-                                        \
-	    | xan view -nMRA --color=always --theme="striped"
+	    | xan sort -s 1                                     \
+	    | xan view -nMRA --color=always --theme="striped" 
 	echo '🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟'
 	;;
     "rank"|"channel"|"channels")
