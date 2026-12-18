@@ -11,9 +11,9 @@ fc-list > ~/Repositories/dotfiles/fonts.txt
 rsync -qaru /usr/share/fonts/TTF/ ~/Misc/Backups/fonts
 echolor blue "\t\t → Done!"
 
-echolor ←yellow ":: Backing browser info..."
-rsync -qaru ~/.config/vivaldi/Default/* ~/Misc/Backups/browser/
-echolor blue "\t\t → Done!"
+# echolor ←yellow ":: Backing browser info..."
+# rsync -qaru ~/.config/vivaldi/Default/* ~/Misc/Backups/browser/
+# echolor blue "\t\t → Done!"
 
 echolor ←yellow ":: Backing bookmarks..."
 rsync -qaru ~/.config/vivaldi/Default/Bookmarks ~/Misc/Backups/bookmarks/from-browser/vivaldi-bookmarks-$(date-string).html
