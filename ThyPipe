@@ -276,6 +276,9 @@ case "$1" in
     "failed")
 	bat /tmp/ThyPipe*failed* 2>/dev/null
 	;;
+    "forget")
+	rename -va -- ThyPipe-failed ThyPipe-forgotten /tmp/ThyPipe-failed-*
+	;;
     *)
 	download-video "$1"
 	;;
