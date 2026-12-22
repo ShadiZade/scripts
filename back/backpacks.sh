@@ -97,6 +97,12 @@ rsync -qaru ~/.config/emacs/elfeed/* ~/Misc/Backups/rss/
 echolor yellow "$(basic-commit ~/Misc/Backups/rss/)" 
 echolor blue "\t\t → Done!"
 
+echolor ←yellow ":: Backing ledger..."
+mkdir -p ~/Misc/Backups/ledger/
+rsync -qaru ~/Archives/Personal/bookkeeping/* ~/Misc/Backups/ledger/
+echolor yellow "$(basic-commit ~/Misc/Backups/ledger/)" 
+echolor blue "\t\t → Done!"
+
 echolor ←yellow ":: Backing document data..."
 fd --color never -t f -t l . ~/Books/ > ~/Misc/Backups/documents/tree-epub.txt
 fd --color never -t f -t l . ~/Athenaeum/ > ~/Misc/Backups/documents/tree-pdf.txt
