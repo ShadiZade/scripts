@@ -245,7 +245,7 @@ function memuse {
 }
 
 function pad-and-wrap {
-    sed 's/$/                /g' | ifne par "${1:-w70}" | sed 's/ *$//g'
+    sed 's/$/                /g' | ifne par "${1:-w70}"p0s0 | sed 's/ *$//g'
 }
 
 function lev {

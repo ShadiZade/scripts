@@ -160,7 +160,7 @@ case "$1" in
 esac
 	
 [[ -z "$1" ]] || exit
-ep="$(eza --no-quotes -1fX --show-symlinks | sed '/^$/d' | sort | grep -E 'mkv$|avi$|mp4$|ts$|mov$|webm$|m4v$' | ifne fzf)"
+ep="$(eza --no-quotes -1fX --show-symlinks | sed '/^$/d' | sort | grep -E 'mkv$|avi$|mp4$|ts$|mov$|webm$|m4v$|ogv$' | ifne fzf)"
 jsonep="$HOME/Excluding/youtube/.${ep%mp4}json"
 [[ -z "$ep" ]] && exit
 [[ -e "$jsonep" ]] && {

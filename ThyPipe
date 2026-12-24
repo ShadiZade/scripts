@@ -60,8 +60,8 @@ function download-video {
 	do
 	    [[ "$line" = "end rules" ]] && break
 	    grep -q "^#" <<< "$line" && continue
-	    matcher="$(awk -F '→' '{print $1}' <<< "$line" | trim-spaces)"
-	    hezicle="$(awk -F '→' '{print $2}' <<< "$line" | trim-spaces | kebab)"
+	    matcher="$(awk -F '=>' '{print $1}' <<< "$line" | trim-spaces)"
+	    hezicle="$(awk -F '=>' '{print $2}' <<< "$line" | trim-spaces | kebab)"
 	    [[ -z "$matcher" || -z "$hezicle" ]] && continue
 	    interpret-matcher "$matcher"
 	    echo -e "hezi results: matcher '$matcher' hezicle '$hezicle' operation '$operation' field '$field' statement '$statement'" \
