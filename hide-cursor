@@ -1,0 +1,7 @@
+#!/bin/bash
+
+pgrep --quiet -x unclutter && {
+    killall unclutter
+} || {
+    unclutter --start-hidden --timeout 3 --jitter 1300 --fork
+}
