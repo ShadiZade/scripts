@@ -2,6 +2,8 @@
 
 pgrep --quiet -x unclutter && {
     killall unclutter
+    xdotool mousemove 640 360
 } || {
     unclutter --start-hidden --timeout 3 --jitter 1300 --fork
+    xdotool mousemove 0 0
 }
